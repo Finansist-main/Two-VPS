@@ -1,0 +1,11 @@
+[Unit]
+Description=Two-VPS lab agent on the serial port
+
+[Service]
+ExecStartPre=-/bin/systemctl stop serial-getty@ttyS0.service
+ExecStart=/opt/lab/agent.sh
+Restart=always
+RestartSec=1
+
+[Install]
+WantedBy=multi-user.target

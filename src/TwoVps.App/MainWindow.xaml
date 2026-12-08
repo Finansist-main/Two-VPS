@@ -1,0 +1,109 @@
+﻿<Window x:Class="TwoVps.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Two-VPS" Width="640" Height="560" MinWidth="560" MinHeight="480"
+        WindowStartupLocation="CenterScreen" FontSize="13">
+    <Window.Resources>
+        <Style x:Key="Hint" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#777"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Margin" Value="0,0,0,12"/>
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="Padding" Value="12,4"/>
+            <Setter Property="Margin" Value="0,0,8,0"/>
+        </Style>
+        <Style TargetType="TextBox"><Setter Property="Padding" Value="3"/></Style>
+        <Style TargetType="PasswordBox"><Setter Property="Padding" Value="3"/></Style>
+    </Window.Resources>
+    <TabControl x:Name="Tabs" Margin="8">
+
+        <TabItem Header="Главная">
+            <StackPanel Margin="16">
+                <TextBlock Style="{StaticResource Hint}">Кнопка включает и выключает защиту. Пока защита включена, интернет идёт только через ваши серверы: обычные программы через VPS1 и VPS2, выбранные программы через VPS1. Если сервер не отвечает, интернет закрывается, а не идёт напрямую.</TextBlock>
+                <Border x:Name="StateBox" CornerRadius="6" Padding="16" Background="#EEE" Margin="0,0,0,16">
+                    <TextBlock x:Name="StateText" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" Text="Нет связи со службой"/>
+                </Border>
+                <Button x:Name="ToggleButton" FontSize="16" Padding="24,10" HorizontalAlignment="Left" Click="Toggle_Click" Content="Включить защиту"/>
+                <Grid Margin="0,20,0,0">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                    <Ellipse x:Name="Vps1Dot" Width="12" Height="12" Fill="#BBB" Margin="0,4,8,4"/>
+                    <TextBlock x:Name="Vps1Text" Grid.Column="1" Text="VPS1: нет данных" VerticalAlignment="Center"/>
+                    <Ellipse x:Name="Vps2Dot" Grid.Row="1" Width="12" Height="12" Fill="#BBB" Margin="0,4,8,4"/>
+                    <TextBlock x:Name="Vps2Text" Grid.Row="1" Grid.Column="1" Text="VPS2 (через VPS1): нет данных" VerticalAlignment="Center"/>
+                </Grid>
+                <TextBlock x:Name="ErrorText" Foreground="#B00" TextWrapping="Wrap" Margin="0,16,0,0"/>
+            </StackPanel>
+        </TabItem>
+
+        <TabItem Header="Программы">
+            <DockPanel Margin="16">
+                <TextBlock DockPanel.Dock="Top" Style="{StaticResource Hint}">Программы из этого списка выходят в интернет сразу через VPS1, сайты видят адрес VPS1. Все остальные идут через VPS1 и VPS2. Изменения действуют без перезапуска, для уже открытых соединений после их переподключения.</TextBlock>
+                <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">
+                    <Button Content="Обзор…" Click="Browse_Click"/>
+                    <ComboBox x:Name="RunningBox" Width="250" Margin="0,0,8,0" DropDownOpened="Running_Opened" ToolTip="Запущенные программы"/>
+                    <Button Content="Добавить запущенную" Click="AddRunning_Click"/>
+                    <Button Content="Удалить" Click="Remove_Click"/>
+                </StackPanel>
+                <ListBox x:Name="AppsList" SelectionMode="Extended"/>
+            </DockPanel>
+        </TabItem>
+
+        <TabItem Header="Серверы">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="16">
+                    <TextBlock Style="{StaticResource Hint}">Введите адреса и вход по SSH для двух серверов (Ubuntu 22.04, 24.04 или Debian 12, вход root или sudo без пароля). Программа сама настроит оба сервера; к VPS2 она подключается только через VPS1. Пароли не сохраняются: программа ставит на серверы свой ключ. Повторный запуск безопасен.</TextBlock>
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="110"/><ColumnDefinition/><ColumnDefinition Width="16"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                        <TextBlock Grid.Column="1" FontWeight="SemiBold" Text="VPS1 (вход)" Margin="0,0,0,6"/>
+                        <TextBlock Grid.Column="3" FontWeight="SemiBold" Text="VPS2 (выход)" Margin="0,0,0,6"/>
+                        <TextBlock Grid.Row="1" Text="Адрес" VerticalAlignment="Center"/>
+                        <TextBox x:Name="V1Host" Grid.Row="1" Grid.Column="1" Margin="0,2"/>
+                        <TextBox x:Name="V2Host" Grid.Row="1" Grid.Column="3" Margin="0,2"/>
+                        <TextBlock Grid.Row="2" Text="Порт SSH" VerticalAlignment="Center"/>
+                        <TextBox x:Name="V1Port" Grid.Row="2" Grid.Column="1" Margin="0,2" Text="22"/>
+                        <TextBox x:Name="V2Port" Grid.Row="2" Grid.Column="3" Margin="0,2" Text="22"/>
+                        <TextBlock Grid.Row="3" Text="Логин" VerticalAlignment="Center"/>
+                        <TextBox x:Name="V1User" Grid.Row="3" Grid.Column="1" Margin="0,2" Text="root"/>
+                        <TextBox x:Name="V2User" Grid.Row="3" Grid.Column="3" Margin="0,2" Text="root"/>
+                        <TextBlock Grid.Row="4" Text="Пароль" VerticalAlignment="Center"/>
+                        <PasswordBox x:Name="V1Pass" Grid.Row="4" Grid.Column="1" Margin="0,2"/>
+                        <PasswordBox x:Name="V2Pass" Grid.Row="4" Grid.Column="3" Margin="0,2"/>
+                        <TextBlock Grid.Row="5" Text="или ключ" VerticalAlignment="Center"/>
+                        <DockPanel Grid.Row="5" Grid.Column="1" Margin="0,2">
+                            <Button DockPanel.Dock="Right" Content="…" Margin="4,0,0,0" Padding="6,0" Click="V1Key_Click"/>
+                            <TextBox x:Name="V1Key"/>
+                        </DockPanel>
+                        <DockPanel Grid.Row="5" Grid.Column="3" Margin="0,2">
+                            <Button DockPanel.Dock="Right" Content="…" Margin="4,0,0,0" Padding="6,0" Click="V2Key_Click"/>
+                            <TextBox x:Name="V2Key"/>
+                        </DockPanel>
+                    </Grid>
+                    <StackPanel Orientation="Horizontal" Margin="0,12,0,8">
+                        <Button x:Name="SetupButton" Content="Настроить серверы" Click="Setup_Click"/>
+                    </StackPanel>
+                    <TextBox x:Name="SetupLog" Height="140" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Background="#FAFAFA"/>
+                </StackPanel>
+            </ScrollViewer>
+        </TabItem>
+
+        <TabItem Header="Настройки">
+            <StackPanel Margin="16">
+                <TextBlock Style="{StaticResource Hint}">Защиту держит служба Windows: она работает с момента включения компьютера, даже если окно закрыто. Здесь настраивается доступ к домашней сети и запуск этого окна.</TextBlock>
+                <CheckBox x:Name="LanBox" Content="Доступ к локальной сети (принтер, роутер, другие компьютеры дома)" Click="Lan_Click" Margin="0,0,0,4"/>
+                <TextBlock Style="{StaticResource Hint}" Margin="20,0,0,12">Запросы адресов сайтов (DNS) в локальную сеть закрыты всегда, даже при включённом доступе.</TextBlock>
+                <CheckBox x:Name="AutostartBox" Content="Показывать значок у часов после входа в Windows" Click="Autostart_Click"/>
+            </StackPanel>
+        </TabItem>
+
+        <TabItem Header="Диагностика">
+            <StackPanel Margin="16">
+                <TextBlock Style="{StaticResource Hint}">Если что-то не работает, сохраните отчёт и пришлите его. В отчёте состояние, версии и журнал за последние сутки; адреса серверов и ключи в нём скрыты.</TextBlock>
+                <Button Content="Сохранить отчёт…" HorizontalAlignment="Left" Click="Report_Click"/>
+                <TextBlock x:Name="VersionText" Style="{StaticResource Hint}" Margin="0,16,0,0"/>
+            </StackPanel>
+        </TabItem>
+    </TabControl>
+</Window>

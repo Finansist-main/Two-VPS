@@ -1,0 +1,16 @@
+#cloud-config
+# Машина «интернет» стенда: VPS1, VPS2, сайт и DNS на отдельных адресах. Сеть только в закрытый коммутатор.
+hostname: tvl-net
+disable_root: true
+ssh_pwauth: false
+bootcmd:
+  - [systemctl, mask, --now, serial-getty@ttyS0.service]
+runcmd:
+  - mkdir -p /mnt/seed /opt/lab/cap
+  - mount -o ro "$(blkid -L cidata)" /mnt/seed
+  - cp /mnt/seed/lab/* /opt/lab/
+  - chmod +x /opt/lab/agent.sh /opt/lab/lab.sh /opt/lab/sing-box
+  - cp /opt/lab/lab-agent.service /etc/systemd/system/
+  - systemctl daemon-reload
+  - systemctl enable --now lab-agent.service
+  - systemctl disable --now snapd.service snapd.socket unattended-upgrades.service apt-daily.timer apt-daily-upgrade.timer

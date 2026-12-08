@@ -1,0 +1,31 @@
+#cloud-config
+# Сервер стенда (VPS1 или VPS2): чистая Ubuntu, вход root по паролю, как у обычного хостинга. Настраивает его мастер программы.
+# __NAME__ и __PASSWORD__ подставляет build-linux.ps1. Интернета нет: архив sing-box лежит рядом, путь к нему в SINGBOX_TARBALL.
+hostname: __NAME__
+disable_root: false
+ssh_pwauth: true
+chpasswd:
+  expire: false
+  users:
+    - {name: root, password: "__PASSWORD__", type: text}
+write_files:
+  - path: /etc/ssh/sshd_config.d/10-lab.conf
+    content: |
+      PermitRootLogin yes
+      PasswordAuthentication yes
+  - path: /etc/environment
+    append: true
+    content: |
+      SINGBOX_TARBALL=/opt/lab/sing-box-1.14.7-linux-amd64.tar.gz
+bootcmd:
+  - [systemctl, mask, --now, serial-getty@ttyS0.service]
+runcmd:
+  - mkdir -p /mnt/seed /opt/lab
+  - mount -o ro "$(blkid -L cidata)" /mnt/seed
+  - cp /mnt/seed/lab/* /opt/lab/
+  - chmod +x /opt/lab/agent.sh
+  - cp /opt/lab/lab-agent.service /etc/systemd/system/
+  - systemctl daemon-reload
+  - systemctl enable --now lab-agent.service
+  - systemctl restart ssh
+  - systemctl disable --now snapd.service snapd.socket unattended-upgrades.service apt-daily.timer apt-daily-upgrade.timer

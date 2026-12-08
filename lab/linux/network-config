@@ -1,0 +1,7 @@
+version: 2
+ethernets:
+  lab:
+    match:
+      driver: hv_netvsc
+    set-name: eth0
+    addresses: [10.88.0.1/24]

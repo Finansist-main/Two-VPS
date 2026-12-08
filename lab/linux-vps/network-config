@@ -1,0 +1,11 @@
+version: 2
+ethernets:
+  lab:
+    match:
+      driver: hv_netvsc
+    set-name: eth0
+    addresses: [__ADDRESS__/24]
+    routes:
+      - {to: default, via: 198.51.100.254}
+    nameservers:
+      addresses: [203.0.113.53]

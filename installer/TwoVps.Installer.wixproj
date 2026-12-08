@@ -1,0 +1,13 @@
+<Project Sdk="WixToolset.Sdk/5.0.2">
+  <!-- Собирается из build.ps1: сначала публикация службы и окна в publish\, потом MSI. -->
+  <PropertyGroup>
+    <OutputName>TwoVps-$(Version)</OutputName>
+    <Version Condition="'$(Version)' == ''">2.0.0</Version>
+    <DefineConstants>Version=$(Version);PublishDir=$(MSBuildThisFileDirectory)publish</DefineConstants>
+    <!-- Проверка ICE требует прав администратора; на стенде собирать с -p:Validate=true. -->
+    <SuppressValidation Condition="'$(Validate)' != 'true'">true</SuppressValidation>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="WixToolset.Util.wixext" Version="5.0.2" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Только для стенда: управление службой и мастер серверов из командной строки внутри tvl-win. В установщик не входит. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <AssemblyName>labctl</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\TwoVps.Core\TwoVps.Core.csproj" />
+  </ItemGroup>
+</Project>

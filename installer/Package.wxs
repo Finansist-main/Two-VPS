@@ -1,0 +1,61 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
+  <Package Name="Two-VPS" Manufacturer="Two-VPS" Version="$(Version)" Scope="perMachine"
+           UpgradeCode="5d0f2c1e-7a43-4b8e-9c61-2f3a8e4d7b10" Language="1049" Codepage="65001">
+    <MajorUpgrade DowngradeErrorMessage="Уже установлена более новая версия Two-VPS." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="TwoVps">
+        <Component Id="Service" Bitness="always64">
+          <File Id="ServiceExe" Source="$(PublishDir)\TwoVps.Service.exe" KeyPath="yes" />
+          <ServiceInstall Name="TwoVps" DisplayName="Two-VPS" Description="Держит защиту Two-VPS: туннель через ваши серверы и запрет утечек."
+                          Type="ownProcess" Start="auto" Account="LocalSystem" ErrorControl="normal" Vital="yes">
+            <!-- Если служба упала, Windows перезапускает её (через 5 с, 5 с, затем 30 с). -->
+            <util:ServiceConfig FirstFailureActionType="restart" SecondFailureActionType="restart" ThirdFailureActionType="restart"
+                                RestartServiceDelayInSeconds="5" ResetPeriodInDays="1" />
+          </ServiceInstall>
+          <ServiceControl Id="ServiceControl" Name="TwoVps" Start="install" Stop="both" Remove="uninstall" Wait="yes" />
+        </Component>
+      </Directory>
+    </StandardDirectory>
+
+    <!-- Окно, общие файлы .NET и sing-box.exe из папки publish. -->
+    <ComponentGroup Id="AppFiles" Directory="INSTALLFOLDER">
+      <Files Include="$(PublishDir)\**">
+        <Exclude Files="$(PublishDir)\TwoVps.Service.exe" />
+      </Files>
+    </ComponentGroup>
+
+    <!-- Папка данных: настройки и ключи. Читать и менять могут только SYSTEM и администраторы. -->
+    <StandardDirectory Id="CommonAppDataFolder">
+      <Directory Id="DataFolder" Name="TwoVps">
+        <Component Id="DataFolderAcl" Guid="b8e1d4a2-3c57-4f90-a6e2-71c0d9f3e5a8">
+          <CreateFolder>
+            <PermissionEx Sddl="O:SYG:SYD:PAI(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)" />
+          </CreateFolder>
+        </Component>
+      </Directory>
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Component Id="Shortcut" Guid="e3a7c6f1-0b29-4d84-8f5e-9a1b2c3d4e5f">
+        <Shortcut Id="AppShortcut" Name="Two-VPS" Target="[INSTALLFOLDER]TwoVps.exe" WorkingDirectory="INSTALLFOLDER" />
+        <RegistryValue Root="HKLM" Key="Software\TwoVps" Name="Shortcut" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </StandardDirectory>
+
+    <!-- При полном удалении снимаем фильтры WFP, иначе интернет останется закрытым. При обновлении не снимаем: защита держится. -->
+    <CustomAction Id="RemoveFilters" FileRef="ServiceExe" ExeCommand="--remove-filters"
+                  Execute="deferred" Impersonate="no" Return="ignore" />
+    <InstallExecuteSequence>
+      <Custom Action="RemoveFilters" After="StopServices" Condition="REMOVE=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
+    </InstallExecuteSequence>
+
+    <Feature Id="Main">
+      <ComponentRef Id="Service" />
+      <ComponentRef Id="DataFolderAcl" />
+      <ComponentRef Id="Shortcut" />
+      <ComponentGroupRef Id="AppFiles" />
+    </Feature>
+  </Package>
+</Wix>

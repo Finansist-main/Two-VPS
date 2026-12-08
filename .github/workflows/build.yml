@@ -1,0 +1,51 @@
+# Сборка на GitHub: быстрые тесты, затем установщик MSI с проверенным sing-box.
+# Подпись SignPath добавляется сюда после одобрения проекта фондом SignPath Foundation.
+name: Сборка
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  SINGBOX_VERSION: "1.14.7"
+  # SHA-256 файла sing-box.exe из официального архива sing-box-1.14.7-windows-amd64.zip.
+  SINGBOX_EXE_SHA256: "314ef85ceff7a847c8c44d99cbfabfb906b1c00e227655ad38b1dbbb2aa563a3"
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Быстрые тесты
+        run: dotnet test --project tests/TwoVps.Core.Tests -c Release
+
+      - name: sing-box
+        shell: pwsh
+        run: |
+          $zip = "sing-box-$env:SINGBOX_VERSION-windows-amd64.zip"
+          Invoke-WebRequest "https://github.com/SagerNet/sing-box/releases/download/v$env:SINGBOX_VERSION/$zip" -OutFile $zip
+          Expand-Archive $zip sing-box-dist
+          $exe = Get-ChildItem sing-box-dist -Recurse -Filter sing-box.exe | Select-Object -First 1
+          if ((Get-FileHash $exe.FullName -Algorithm SHA256).Hash -ne $env:SINGBOX_EXE_SHA256) { throw "Контрольная сумма sing-box.exe не совпала" }
+          "TWOVPS_SINGBOX=$($exe.FullName)" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+
+      - name: Установщик
+        shell: pwsh
+        run: ./installer/build.ps1
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TwoVps-msi
+          path: installer/bin/Release/*.msi
+          if-no-files-found: error

@@ -1,0 +1,13 @@
+<Project>
+  <!-- Общие настройки v2. Этот файл останавливает поиск вверх: корневой Directory.Build.props старого драйвера сюда не действует. -->
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Version>2.0.0</Version>
+    <Company>Two-VPS</Company>
+    <Product>TwoVps</Product>
+    <SatelliteResourceLanguages>ru</SatelliteResourceLanguages>
+  </PropertyGroup>
+</Project>
